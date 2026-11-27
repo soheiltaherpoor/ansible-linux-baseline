@@ -1,0 +1,20 @@
+---
+- name: Read effective sysctl values
+  ansible.builtin.command: "sysctl -n {{ item.key }}"
+  register: baseline_sysctl_effective
+  changed_when: false
+  failed_when: false
+  loop: "{{ baseline_sysctl_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Check sysctl values (keys the kernel does not have are skipped)
+  ansible.builtin.assert:
+    that:
+      - item.stdout | trim == item.item.value | string
+    fail_msg: "{{ item.item.key }} is '{{ item.stdout | trim }}', expected '{{ item.item.value }}'"
+    quiet: true
+  when: item.rc == 0
+  loop: "{{ baseline_sysctl_effective.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"

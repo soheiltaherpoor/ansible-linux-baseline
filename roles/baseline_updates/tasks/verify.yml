@@ -1,0 +1,12 @@
+---
+- name: Read the effective unattended-upgrades setting
+  ansible.builtin.command: apt-config dump APT::Periodic::Unattended-Upgrade
+  register: baseline_updates_effective
+  changed_when: false
+
+- name: Check unattended-upgrades is enabled
+  ansible.builtin.assert:
+    that:
+      - baseline_updates_effective.stdout is search('"1"')
+    fail_msg: "APT::Periodic::Unattended-Upgrade is not 1"
+    quiet: true

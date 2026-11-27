@@ -1,0 +1,19 @@
+---
+- name: Read the effective sshd configuration
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: baseline_ssh_effective
+  changed_when: false
+
+- name: Check effective sshd settings
+  ansible.builtin.assert:
+    that:
+      - (item.key ~ ' ' ~ item.value) in baseline_ssh_effective.stdout_lines
+    fail_msg: "sshd effective config does not contain '{{ item.key }} {{ item.value }}'"
+    quiet: true
+  loop:
+    - { key: permitrootlogin, value: "{{ baseline_ssh_permit_root_login }}" }
+    - { key: passwordauthentication, value: "{{ 'yes' if baseline_ssh_password_authentication | bool else 'no' }}" }
+    - { key: maxauthtries, value: "{{ baseline_ssh_max_auth_tries | string }}" }
+    - { key: x11forwarding, value: "{{ 'yes' if baseline_ssh_x11_forwarding | bool else 'no' }}" }
+  loop_control:
+    label: "{{ item.key }}"

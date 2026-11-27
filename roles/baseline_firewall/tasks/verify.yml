@@ -1,0 +1,11 @@
+---
+- name: Read the ufw status
+  ansible.builtin.command: ufw status
+  register: baseline_firewall_effective
+  changed_when: false
+
+- name: Check ufw is active
+  ansible.builtin.assert:
+    that:
+      - "'Status: active' in baseline_firewall_effective.stdout"
+    quiet: true

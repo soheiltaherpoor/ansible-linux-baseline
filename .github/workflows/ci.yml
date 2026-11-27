@@ -17,7 +17,11 @@ jobs:
       - name: Install tooling
         run: |
           pip install ansible-core ansible-lint yamllint pyyaml jinja2
-          ansible-galaxy collection install -r requirements.yml
+          for attempt in 1 2 3; do
+            ansible-galaxy collection install -r requirements.yml && exit 0
+            sleep 15
+          done
+          exit 1
       - name: Static checks
         run: python tests/static_check.py
       - name: yamllint
@@ -50,7 +54,11 @@ jobs:
       - name: Install Ansible
         run: |
           pip install ansible-core
-          ansible-galaxy collection install -r requirements.yml
+          for attempt in 1 2 3; do
+            ansible-galaxy collection install -r requirements.yml && exit 0
+            sleep 15
+          done
+          exit 1
       - name: Start a systemd container
         run: |
           docker run -d --name "${{ matrix.name }}" --privileged --cgroupns=host \
