@@ -1,0 +1,7 @@
+---
+# Restart rather than reload so it also works when Ubuntu starts sshd through ssh.socket.
+# Existing sessions survive a restart.
+- name: Restart sshd
+  ansible.builtin.service:
+    name: ssh
+    state: restarted

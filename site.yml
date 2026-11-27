@@ -1,0 +1,30 @@
+---
+- name: Apply the Linux baseline
+  hosts: all
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    - name: Refuse to run on anything but Debian-family systems
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['os_family'] == 'Debian'
+        fail_msg: "This baseline supports Debian and Ubuntu; got {{ ansible_facts['distribution'] }}."
+        quiet: true
+      tags: [always]
+
+  roles:
+    - role: baseline_packages
+      tags: [packages]
+    - role: baseline_users
+      tags: [users]
+    # SSH comes after users so that a lockout check can see keys installed in this run.
+    - role: baseline_ssh
+      tags: [ssh]
+    - role: baseline_sysctl
+      tags: [sysctl]
+    - role: baseline_updates
+      tags: [updates]
+    - role: baseline_firewall
+      when: baseline_firewall_enabled | default(false) | bool
+      tags: [firewall]

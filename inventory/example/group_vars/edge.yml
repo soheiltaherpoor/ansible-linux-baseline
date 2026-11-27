@@ -1,0 +1,6 @@
+---
+# Internet-facing hosts: turn the firewall on and open what they serve.
+baseline_firewall_enabled: true
+baseline_firewall_allow:
+  - { port: 80, proto: tcp }
+  - { port: 443, proto: tcp }

@@ -1,0 +1,17 @@
+---
+# "no" or "prohibit-password" (key-only root login).
+baseline_ssh_permit_root_login: "no"
+baseline_ssh_password_authentication: false
+baseline_ssh_max_auth_tries: 3
+baseline_ssh_login_grace_time: 30
+baseline_ssh_x11_forwarding: false
+baseline_ssh_client_alive_interval: 300
+baseline_ssh_client_alive_count_max: 2
+
+# Empty lists leave the setting unset. Set both only if you mean the combination.
+baseline_ssh_allow_users: []
+baseline_ssh_allow_groups: []
+
+# Refuse to disable password login when no authorized_keys file with content exists
+# for root or any user in /home. This does not prove YOUR key is in there.
+baseline_ssh_lockout_guard: true

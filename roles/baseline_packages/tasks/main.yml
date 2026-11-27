@@ -1,0 +1,43 @@
+---
+- name: Install baseline packages
+  ansible.builtin.apt:
+    name: "{{ baseline_packages_install }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Check that the timezone exists
+  ansible.builtin.stat:
+    path: "/usr/share/zoneinfo/{{ baseline_packages_timezone }}"
+  register: baseline_packages_tz_file
+  check_mode: false
+
+- name: Fail on an unknown timezone
+  ansible.builtin.assert:
+    that:
+      - baseline_packages_tz_file.stat.exists
+    fail_msg: "Unknown timezone '{{ baseline_packages_timezone }}' (not in /usr/share/zoneinfo)."
+    quiet: true
+  when: not ansible_check_mode
+
+- name: Point /etc/localtime at the timezone
+  ansible.builtin.file:
+    src: "/usr/share/zoneinfo/{{ baseline_packages_timezone }}"
+    dest: /etc/localtime
+    state: link
+    force: true
+
+- name: Record the timezone name in /etc/timezone
+  ansible.builtin.copy:
+    content: "{{ baseline_packages_timezone }}\n"
+    dest: /etc/timezone
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Enable and start chrony
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
+  when: baseline_packages_chrony_enabled | bool

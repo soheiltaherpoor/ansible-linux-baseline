@@ -1,0 +1,15 @@
+---
+all:
+  hosts:
+    bl-debian12:
+      ansible_connection: community.docker.docker
+    bl-ubuntu2204:
+      ansible_connection: community.docker.docker
+    bl-ubuntu2404:
+      ansible_connection: community.docker.docker
+  vars:
+    baseline_users_admins:
+      - name: ciadmin
+        ssh_keys:
+          - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILoKAuvGI3MAT+JoUQwC91yOOXeq/8YUrWDlqNEfO1qO ci-test-key"
+    baseline_packages_timezone: Europe/Istanbul

@@ -1,0 +1,19 @@
+---
+# Packages every server gets.
+baseline_packages_install:
+  - ca-certificates
+  - chrony
+  - curl
+  - jq
+  - lsof
+  - rsync
+  - sudo
+  - tmux
+  - tzdata
+  - vim
+
+# Region/City name from /usr/share/zoneinfo, e.g. UTC or Europe/Istanbul.
+baseline_packages_timezone: UTC
+
+# Enable and start chrony for time synchronisation.
+baseline_packages_chrony_enabled: true

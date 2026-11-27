@@ -1,0 +1,13 @@
+---
+# Admin accounts to create. Example:
+#
+# baseline_users_admins:
+#   - name: alice
+#     ssh_keys:
+#       - "ssh-ed25519 AAAA... alice@laptop"
+#     sudo_nopasswd: true     # default; these accounts have no password, they log in with keys
+#     shell: /bin/bash        # default
+baseline_users_admins: []
+
+# Group that grants sudo on Debian and Ubuntu.
+baseline_users_sudo_group: sudo

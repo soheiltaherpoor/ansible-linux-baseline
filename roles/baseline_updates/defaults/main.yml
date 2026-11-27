@@ -1,0 +1,6 @@
+---
+# Security updates are installed automatically (the distribution's default origins).
+# Rebooting is OFF by default: kernel updates then wait for your next planned reboot.
+baseline_updates_auto_reboot: false
+baseline_updates_reboot_time: "04:00"
+baseline_updates_remove_unused_dependencies: false

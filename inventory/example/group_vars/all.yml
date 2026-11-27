@@ -1,0 +1,10 @@
+---
+baseline_packages_timezone: UTC
+
+baseline_users_admins:
+  - name: alice
+    ssh_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExampleExampleExample alice@laptop"
+
+baseline_ssh_password_authentication: false
+baseline_ssh_permit_root_login: "no"

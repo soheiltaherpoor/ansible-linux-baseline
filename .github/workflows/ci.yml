@@ -1,0 +1,71 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install tooling
+        run: |
+          pip install ansible-core ansible-lint yamllint pyyaml jinja2
+          ansible-galaxy collection install -r requirements.yml
+      - name: Static checks
+        run: python tests/static_check.py
+      - name: yamllint
+        run: yamllint .
+      - name: ansible-lint
+        run: ansible-lint
+      - name: Syntax check
+        run: |
+          ansible-playbook -i inventory/example/hosts.yml --syntax-check site.yml
+          ansible-playbook -i inventory/example/hosts.yml --syntax-check verify.yml
+
+  converge:
+    runs-on: ubuntu-24.04
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: bl-debian12
+            image: jrei/systemd-debian:12
+          - name: bl-ubuntu2204
+            image: jrei/systemd-ubuntu:22.04
+          - name: bl-ubuntu2404
+            image: jrei/systemd-ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Ansible
+        run: |
+          pip install ansible-core
+          ansible-galaxy collection install -r requirements.yml
+      - name: Start a systemd container
+        run: |
+          docker run -d --name "${{ matrix.name }}" --privileged --cgroupns=host \
+            -v /sys/fs/cgroup:/sys/fs/cgroup:rw "${{ matrix.image }}"
+          sleep 5
+          docker exec "${{ matrix.name }}" sh -c \
+            "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 openssh-server"
+      - name: Converge
+        run: ansible-playbook -i ci/inventory.yml --limit "${{ matrix.name }}" site.yml
+      - name: Converge again, nothing may change (idempotence)
+        run: |
+          ansible-playbook -i ci/inventory.yml --limit "${{ matrix.name }}" site.yml | tee second-run.log
+          grep -E "changed=0 .*failed=0" second-run.log
+      - name: Verify the effective state
+        run: ansible-playbook -i ci/inventory.yml --limit "${{ matrix.name }}" verify.yml
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs "${{ matrix.name }}" | tail -50

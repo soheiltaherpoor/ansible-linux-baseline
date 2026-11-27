@@ -1,0 +1,5 @@
+---
+# -e ignores keys the running kernel does not have (for example IPv6 keys when IPv6 is disabled).
+- name: Apply sysctl settings
+  ansible.builtin.command: sysctl -e --system
+  changed_when: true

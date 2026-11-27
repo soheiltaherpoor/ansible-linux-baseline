@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+# Named 00-* on purpose: sshd uses the FIRST value it sees for most options, and
+# files such as 50-cloud-init.conf would otherwise win over ours.
+PermitRootLogin {{ baseline_ssh_permit_root_login }}
+PasswordAuthentication {{ 'yes' if baseline_ssh_password_authentication | bool else 'no' }}
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries {{ baseline_ssh_max_auth_tries }}
+LoginGraceTime {{ baseline_ssh_login_grace_time }}
+X11Forwarding {{ 'yes' if baseline_ssh_x11_forwarding | bool else 'no' }}
+ClientAliveInterval {{ baseline_ssh_client_alive_interval }}
+ClientAliveCountMax {{ baseline_ssh_client_alive_count_max }}
+{% if baseline_ssh_allow_users | length > 0 %}
+AllowUsers {{ baseline_ssh_allow_users | join(' ') }}
+{% endif %}
+{% if baseline_ssh_allow_groups | length > 0 %}
+AllowGroups {{ baseline_ssh_allow_groups | join(' ') }}
+{% endif %}

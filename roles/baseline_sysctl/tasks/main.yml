@@ -1,0 +1,9 @@
+---
+- name: Install sysctl settings
+  ansible.builtin.template:
+    src: 90-baseline.conf.j2
+    dest: /etc/sysctl.d/90-baseline.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply sysctl settings

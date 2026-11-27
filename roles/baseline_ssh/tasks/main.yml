@@ -1,0 +1,73 @@
+---
+- name: Check that sshd reads drop-in files
+  ansible.builtin.command: grep -Eq '^[[:space:]]*Include[[:space:]]+/etc/ssh/sshd_config\.d/' /etc/ssh/sshd_config
+  register: baseline_ssh_include_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Stop if sshd_config has no Include for sshd_config.d
+  ansible.builtin.assert:
+    that:
+      - baseline_ssh_include_check.rc == 0
+    fail_msg: >-
+      /etc/ssh/sshd_config does not include /etc/ssh/sshd_config.d/*.conf, so this role's
+      settings would be ignored. Add the Include line (OpenSSH 8.2+ on Debian 11+ and
+      Ubuntu 20.04+ ship it) and run again.
+    quiet: true
+
+- name: Look for authorized_keys files with content
+  ansible.builtin.find:
+    paths:
+      - /root/.ssh
+      - /home
+    patterns: authorized_keys
+    recurse: true
+    size: "1"
+  register: baseline_ssh_keys_found
+  check_mode: false
+  when: not baseline_ssh_password_authentication | bool and baseline_ssh_lockout_guard | bool
+
+- name: Refuse to disable password login with no keys on the host
+  ansible.builtin.assert:
+    that:
+      - baseline_ssh_keys_found.matched | int > 0
+    fail_msg: >-
+      Password login would be disabled but no authorized_keys file with content was found for
+      root or any user in /home. Add keys with baseline_users_admins, or set
+      baseline_ssh_lockout_guard: false if you know what you are doing.
+    quiet: true
+  when:
+    - not ansible_check_mode
+    - not baseline_ssh_password_authentication | bool
+    - baseline_ssh_lockout_guard | bool
+
+- name: Make sure the drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the sshd drop-in
+  ansible.builtin.template:
+    src: 00-baseline.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-baseline.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart sshd
+
+- name: Make sure the privilege separation directory exists
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Validate the full sshd configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  check_mode: false

@@ -1,0 +1,4 @@
+# {{ ansible_managed }}
+{% for key, value in baseline_sysctl_settings | dictsort %}
+{{ key }} = {{ value }}
+{% endfor %}

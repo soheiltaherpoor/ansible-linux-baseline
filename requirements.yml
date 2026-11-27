@@ -1,0 +1,5 @@
+---
+collections:
+  - name: ansible.posix
+  - name: community.general
+  - name: community.docker   # only needed for the container tests in CI
