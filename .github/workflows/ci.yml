@@ -57,7 +57,7 @@ jobs:
             -v /sys/fs/cgroup:/sys/fs/cgroup:rw "${{ matrix.image }}"
           sleep 5
           docker exec "${{ matrix.name }}" sh -c \
-            "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 openssh-server"
+            "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y python3 sudo openssh-server"
       - name: Converge
         run: ansible-playbook -i ci/inventory.yml --limit "${{ matrix.name }}" site.yml
       - name: Converge again, nothing may change (idempotence)

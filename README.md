@@ -20,7 +20,7 @@ Every fleet grows servers that each differ a little: a password login left on, o
 | `baseline_updates` | unattended-upgrades for security updates | **no automatic reboot** |
 | `baseline_firewall` | ufw: deny incoming, allow SSH and what you list | **off** unless enabled |
 
-Requires Ansible 2.14 or newer on the control node, Python 3 on the targets, and root (via `become`). Install the collections once: `ansible-galaxy collection install -r requirements.yml`.
+Requires Ansible 2.14 or newer on the control node, and on the targets Python 3, `sudo` for the connecting user (the playbook uses `become`; when you connect as root, set `ansible_become: false`) and an installed `openssh-server`. Install the collections once: `ansible-galaxy collection install -r requirements.yml`.
 
 ## Quick start
 
@@ -72,6 +72,7 @@ All variables are documented in `roles/*/defaults/main.yml`. The ones you will t
 - Debian and Ubuntu only. Other distributions are refused up front.
 - The firewall role is only lint-checked in CI, and ufw does not govern ports published by Docker or Kubernetes.
 - Removing a key or user from the variables does not remove it from the host.
+- CI turns chrony off, because its unit refuses to start inside containers, so time sync is not covered by the converge test.
 - Containers share the host kernel, so CI cannot show every sysctl taking effect the way a VM would; `verify.yml` reports what the container accepted.
 - This is a conservative baseline, not a CIS or STIG profile.
 

@@ -13,3 +13,5 @@ all:
         ssh_keys:
           - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILoKAuvGI3MAT+JoUQwC91yOOXeq/8YUrWDlqNEfO1qO ci-test-key"
     baseline_packages_timezone: Europe/Istanbul
+    # chrony's unit has ConditionVirtualization=!container, so it never runs in these containers.
+    baseline_packages_chrony_enabled: false
